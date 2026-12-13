@@ -12,6 +12,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,7 +23,8 @@ import zipfile
 # SHA-256 of the unmodified license text, https://www.gnu.org/licenses/gpl-3.0.txt (35149 bytes).
 GPL3 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 SOURCE_SUFFIXES = {".cs", ".csproj", ".json", ".py", ".md", ".html", ".js", ".cjs"}
-SOURCE_NAMES = {"LICENSE", ".gitignore"}
+# The public half of the feed signing key is published with the source; a private key anywhere in the folder stops the build.
+SOURCE_NAMES = {"LICENSE", ".gitignore", "jellycloud-plugin-signing.pub.pem"}
 BUILD_FOLDERS = {"bin", "obj", "dist", "__pycache__"}
 
 
@@ -46,7 +48,9 @@ def sources(root):
 
 def package():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--origin", help="HTTPS directory containing the ZIP and manifest")
+    parser.add_argument("--origin", help="HTTPS directory containing the ZIP. May contain {version}, replaced by the version "
+                        "being built: GitHub Releases keep every version under its own tag, for example "
+                        "https://github.com/KaterBeratung/Jellycloud-Plugin/releases/download/v{version}")
     parser.add_argument("--signing-key", type=Path, help="Local PEM key outside the source tree")
     parser.add_argument("--previous", type=Path, help="Manifest of the published feed whose older versions stay listed")
     parser.add_argument("--changelog", default="Optional detail of the personal statistics (second consent), optional read-only "
@@ -126,7 +130,8 @@ def package():
                     if item["checksum"] == hashlib.md5(data, usedforsecurity=False).hexdigest(): stamp = item["timestamp"]
                 elif item["version"] not in {o["version"] for o in older}:
                     older.append(item)
-    base = args.origin.rstrip("/") if args.origin else "https://local.invalid"
+    # Older versions keep the address they were published under; only the version built now takes --origin.
+    base = args.origin.rstrip("/").replace("{version}", version) if args.origin else "https://local.invalid"
     feed = [{
         "guid": "7af1c395-b439-4982-825c-c2afab792496", "name": "Jellycloud",
         "description": "Optional Jellycloud Player integration", "overview": "Plugin discovery",
@@ -148,8 +153,11 @@ def package():
     signature = out / "SHA256SUMS.sig"
     signature.unlink(missing_ok=True)
     if args.signing_key:
-        subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(args.signing_key),
-                        "-out", str(signature), str(sums)], check=True)
+        # A protected key asks for its password on the terminal. JELLYCLOUD_SIGNING_PASS hands it over without a prompt
+        # (read from the environment by openssl itself, so it appears in no argument list and no log).
+        secret = ["-passin", "env:JELLYCLOUD_SIGNING_PASS"] if os.environ.get("JELLYCLOUD_SIGNING_PASS") else []
+        subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(args.signing_key)] + secret +
+                       ["-out", str(signature), str(sums)], check=True)
     print(out)
     print("Source:", bundle.name, "from commit " + commit if commit else "from the files of this folder (no clean commit)")
 

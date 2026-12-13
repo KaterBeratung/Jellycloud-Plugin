@@ -22,7 +22,8 @@ the plugin only over its HTTP interface.
 
 ## Source code
 
-For every published version the complete corresponding source is published next to the binary archive:
+The source is public at <https://github.com/KaterBeratung/Jellycloud-Plugin>. For every published version the complete corresponding source is also
+attached to its release (`https://github.com/KaterBeratung/Jellycloud-Plugin/releases/tag/v<version>`), next to the binary archive:
 
 - `Jellycloud_<version>.zip`: the plugin (`Jellyfin.Plugin.Jellycloud.dll`, `LICENSE`, `NOTICE.md`)
 - `Jellycloud-source_<version>.zip`: the source of exactly that version, with the build scripts and the locked dependency

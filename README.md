@@ -11,6 +11,15 @@ Das Plugin steht unter der **GNU General Public License, Version 3 (nur diese Ve
 
 Vorbereitet am 13.12.2026 unter einem Teststopp: **nichts davon ist gelaufen**, auch die geänderten Skripte nicht. Vor einem öffentlichen Feed fehlt noch der Name des Rechteinhabers in `NOTICE.md` (die Markierungszeile dort sperrt `package.py --origin`); Rest in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
 
+## Installation und Updates über GitHub (eingerichtet, noch kein Release)
+
+**Es gibt noch kein installierbares Release.** Dieser Stand ist ungetestet; die Adresse unten antwortet bis zum ersten Release mit 404.
+
+- **Repository für Jellyfin** (Übersicht › Plugins › Repositories): `https://github.com/KaterBeratung/Jellycloud-Plugin/releases/latest/download/manifest.json`. Die Adresse bleibt für alle künftigen Versionen gleich.
+- **Jede Version** liegt als eigenes Release unter `https://github.com/KaterBeratung/Jellycloud-Plugin/releases/tag/v<Version>` mit `Jellycloud_<Version>.zip`, dem Quelltext genau dieser Version (`Jellycloud-source_<Version>.zip`), `manifest.json`, `SHA256SUMS` und `SHA256SUMS.sig`. Ältere Versionen bleiben dort unverändert liegen und im Manifest gelistet.
+- **Signatur:** `SHA256SUMS` jedes Release ist mit dem Schlüssel [jellycloud-plugin-signing.pub.pem](jellycloud-plugin-signing.pub.pem) signiert (ECDSA P-256). SHA-256 über den DER-kodierten öffentlichen Schlüssel: `40d0a1a21653e5edd29ab4996e340ec6e1fd5ad290f57040fe9dc18e6bdac688`. Prüfen: `openssl dgst -sha256 -verify jellycloud-plugin-signing.pub.pem -signature SHA256SUMS.sig SHA256SUMS`, dann `shasum -a 256 -c SHA256SUMS`. Eine zweite, von GitHub unabhängige Fundstelle des Fingerabdrucks gibt es noch nicht.
+- Ablauf einer Veröffentlichung, Schlüsselverwaltung, Update und Zurückgehen: [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
+
 ## 0.6.0.0 · Einzelheiten der Statistik, Warteschlange von Radarr und Sonarr, Live-Aktivitäten (lokal, nie gebaut, nie gelaufen)
 
 Geschrieben am 13.12.2026 unter einem Teststopp: **nicht übersetzt, nicht geprüft, auf keinem Server installiert.** Alles Neue ist aus, bis ein Administrator es einschaltet. Datenbankschema 6: vor dem Update Datenbank und `keys` gemeinsam sichern, ein älteres Plugin öffnet Schema 6 nicht.
@@ -74,11 +83,11 @@ Das Dashboard zeigt dieselbe Vorlage und die Adresse des eigenen Servers; hier s
 
 `python3 install.py FEED --plugin-folder … --data-folder … --backups … --server-stopped` prüft den Feed-Ordner mit `verify.py`, sichert DLL, `installation.db` und `keys` in einen neuen Ordner (nur für das Serverkonto lesbar), vergleicht die Kopie und ersetzt erst dann die DLL in einem Schritt. Datenbank und Schlüssel fasst das Skript nicht an, die Migration macht das Plugin beim Start. `--rollback SICHERUNG` legt DLL, Datenbank und Schlüssel zurück und sichert vorher den jetzigen Stand. Das Skript spricht mit keinem Server und keinem Netz; die Ordner nennt man selbst (es rät keine Pfade).
 
-`verify.py` prüft zusätzlich: alle Versionen unter einer HTTPS-Adresse, ältere ZIPs im Ordner gegen das Manifest, mit `--previous VERÖFFENTLICHTES_MANIFEST`, dass keine veröffentlichte Version fehlt oder andere Bytes bekommen hat und die neueste nicht älter ist, mit `--installed PLUGIN_ORDNER`, dass der Server genau die geprüfte DLL lädt. `package.py --origin …` weigert sich, ein vorhandenes ZIP derselben Version mit anderen Bytes zu überschreiben.
+`verify.py` prüft zusätzlich: alle Versionen unter einer HTTPS-Adresse (oder jede unter ihrem eigenen Verzeichnis `…/v<Version>` derselben Adresse, wie bei GitHub Releases), ältere ZIPs im Ordner gegen das Manifest, mit `--previous VERÖFFENTLICHTES_MANIFEST`, dass keine veröffentlichte Version fehlt oder andere Bytes bekommen hat und die neueste nicht älter ist, mit `--installed PLUGIN_ORDNER`, dass der Server genau die geprüfte DLL lädt. `package.py --origin …` weigert sich, ein vorhandenes ZIP derselben Version mit anderen Bytes zu überschreiben.
 
 Seit der Festlegung der Lizenz (13.12., siehe „Lizenz und Quelltext“ oben) enthält jedes ZIP `LICENSE` und `NOTICE.md` neben der DLL; `package.py --license DATEI` bleibt für ältere Aufrufe erlaubt, die Datei muss dann derselbe Text sein. `verify.py` lässt nur die DLL mit diesen beiden Dateien zu (ältere lokale ZIPs nur mit DLL weiterhin), prüft den Lizenztext an seiner Prüfsumme und das Quelltextarchiv; in einem Ordner `release` sind Lizenz, Hinweise und Quelltextarchiv Pflicht, sonst mit `--require-license` und `--require-source`. `install.py` schreibt weiter nur die DLL in den Plugin-Ordner; wer einen Feed-Ordner von Hand lädt, lädt alle Dateien aus `SHA256SUMS`, auch das Quelltextarchiv. Nie gelaufen.
 
-Für ein öffentliches Repository fehlen weiter und sind **Entscheidungen des Betreibers**: Name des Rechteinhabers für `NOTICE.md`, Adresse des Feeds, der Signaturschlüssel und seine öffentliche Fundstelle, Datenschutztext. Nichts davon ist erfunden oder eingetragen; das lokale Manifest trägt die Platzhalteradresse `https://local.invalid`. Ablauf, Schlüsselverwaltung, Installations- und Updateweg und die Checkliste: [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
+Seit dem 13.12.2026 stehen die Adresse des Feeds (GitHub Releases, Abschnitt „Installation und Updates über GitHub“) und der Signaturschlüssel fest. Für ein erstes Release fehlen weiter: der Name des Rechteinhabers für `NOTICE.md`, die zweite Fundstelle des Fingerabdrucks, der veröffentlichte Datenschutztext und die Prüfungen. Das lokale Manifest trägt weiter die Platzhalteradresse `https://local.invalid`. Ablauf, Schlüsselverwaltung, Installations- und Updateweg und die Checkliste: [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
 
 ## 0.5.0.0 · Persönliche Statistik (lokal, nicht veröffentlicht, im Jellyfin-Host noch nicht geprüft)
 
@@ -112,7 +121,7 @@ Prüfungen: `dotnet run --project checks` (Schema, Trennung der Konten, Widerruf
 3. Aktualisieren: Server stoppen, Datenbank und `keys` sichern, DLL ersetzen, starten, im Dashboard Version und „Zustellung“ ansehen.
 4. Zurückgehen: Server stoppen, vorherige DLL und die Sicherung von Datenbank und `keys` von vor dem Update zurücklegen, starten. Kopplungen, die danach entstanden sind, gehen dabei verloren.
 
-Der Probelauf mit Signatur lief mit einem Wegwerf-Schlüssel außerhalb des Projekts (gültig, falscher Schlüssel und verändertes ZIP abgewiesen). Für eine Veröffentlichung fehlen weiter der echte Schlüssel, seine öffentliche Fundstelle, die Feed-Adresse, der Name des Rechteinhabers und der Datenschutztext.
+Der Probelauf mit Signatur lief mit einem Wegwerf-Schlüssel außerhalb des Projekts (gültig, falscher Schlüssel und verändertes ZIP abgewiesen). Der echte Schlüssel ist seit dem 13.12.2026 angelegt (mit ihm wurde noch nichts signiert); für eine Veröffentlichung fehlen weiter der Name des Rechteinhabers und der veröffentlichte Datenschutztext.
 
 ## Pilot mit Build 125
 
@@ -142,7 +151,7 @@ Den Server stoppen, die DLL in einen eigenen Ordner unter dem Plugin-Verzeichnis
 
 ## Spätere Veröffentlichung
 
-`python3 package.py --origin HTTPS_VERZEICHNIS --signing-key EXTERNE_PEM_DATEI` erzeugt unter `dist/12.4.0.0/release` zusätzlich eine getrennte OpenSSL-Signatur. Nur nach erfolgreichem Abschluss weiterarbeiten. Im Ausgabeordner mit `openssl dgst -sha256 -verify PUBLIC.pem -signature SHA256SUMS.sig SHA256SUMS` und `shasum -a 256 -c SHA256SUMS` prüfen. Der MD5-Wert im Manifest dient Jellyfins Paketabgleich. Die zusätzliche Signatur muss separat geprüft werden. Keine automatische Veröffentlichung. Vor Freigabe Rechteinhaber in `NOTICE.md`, öffentlich verifizierbaren Schlüssel, ältere Feed-Versionen, signiertes Tag, Wiederherstellung und Updatepfad klären.
+`python3 package.py --origin HTTPS_VERZEICHNIS --signing-key EXTERNE_PEM_DATEI` erzeugt unter `dist/12.4.0.0/release` zusätzlich eine getrennte OpenSSL-Signatur (für GitHub Releases mit `{version}` in der Adresse und eigenem Ausgabeordner je Version, genauer Aufruf in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md), Abschnitt 3.2). Nur nach erfolgreichem Abschluss weiterarbeiten. Im Ausgabeordner mit `openssl dgst -sha256 -verify PUBLIC.pem -signature SHA256SUMS.sig SHA256SUMS` und `shasum -a 256 -c SHA256SUMS` prüfen. Der MD5-Wert im Manifest dient Jellyfins Paketabgleich. Die zusätzliche Signatur muss separat geprüft werden. Keine automatische Veröffentlichung. Vor Freigabe Rechteinhaber in `NOTICE.md`, öffentlich verifizierbaren Schlüssel, ältere Feed-Versionen, signiertes Tag, Wiederherstellung und Updatepfad klären.
 
 ## 0.2.1.0 · Öffentlicher Installationsschlüssel
 

@@ -29,7 +29,8 @@ def verify():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--public-key", type=Path, help="PEM public key; makes SHA256SUMS.sig mandatory")
-    parser.add_argument("--origin", help="Expected HTTPS directory of every sourceUrl of the newest version")
+    parser.add_argument("--origin", help="Expected HTTPS directory of the newest version. With {version} in it (GitHub "
+                        "Releases: .../releases/download/v{version}) every listed version must lie under its own directory")
     parser.add_argument("--previous", type=Path, help="Manifest of the feed as published before: its versions must still be "
                         "listed with the same checksum, and the newest version must be newer")
     parser.add_argument("--require-license", action="store_true", help="The newest ZIP must carry LICENSE and NOTICE.md")
@@ -67,7 +68,11 @@ def verify():
         link = urlsplit(item["sourceUrl"])
         if link.scheme != "https" or link.username is not None or link.query or link.fragment:
             fail("Manifest: sourceUrl von " + item["version"])
-        origins.add(item["sourceUrl"].rsplit("/", 1)[0])
+        # One directory for all versions, or one per version that ends in the version tag (GitHub Releases: .../v0.6.0.0).
+        place = item["sourceUrl"].rsplit("/", 1)[0]
+        origins.add(place[:-len("/v" + item["version"])] if place.endswith("/v" + item["version"]) else place)
+        if args.origin and "{version}" in args.origin and place != args.origin.rstrip("/").replace("{version}", item["version"]):
+            fail("Manifest: sourceUrl von " + item["version"] + " passt nicht zu --origin")
         if item["sourceUrl"].rsplit("/", 1)[1] != f"Jellycloud_{item['version']}.zip": fail("Manifest: Dateiname von " + item["version"])
         if len(item["targetAbi"].split(".")) != 4 or len(item["checksum"]) != 32: fail("Manifest: Eintrag " + item["version"])
         # An older ZIP that is still in the folder is a rollback target and must be the one the manifest names.
@@ -93,7 +98,8 @@ def verify():
     if hashlib.md5(data, usedforsecurity=False).hexdigest() != newest["checksum"]: fail("Manifest: Prüfsumme passt nicht zum ZIP")
     url = urlsplit(newest["sourceUrl"])
     if url.scheme != "https" or not newest["sourceUrl"].endswith("/" + archive.name): fail("Manifest: sourceUrl")
-    if args.origin and newest["sourceUrl"] != args.origin.rstrip("/") + "/" + archive.name: fail("Manifest: sourceUrl passt nicht zu --origin")
+    if args.origin and newest["sourceUrl"] != args.origin.rstrip("/").replace("{version}", newest["version"]) + "/" + archive.name:
+        fail("Manifest: sourceUrl passt nicht zu --origin")
     if folder.name == "release" and url.hostname.endswith(".invalid"): fail("Freigabe mit Platzhalteradresse")
     # A folder named release is a public feed: license, notices and source belong to it without being asked for.
     public = folder.name == "release"
