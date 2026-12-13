@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><title>Jellycloud</title></head>
+<body>
+<div id="jellycloudPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-button,emby-checkbox" data-controller="__plugin/Jellycloud.js">
+    <div data-role="content"><div class="content-primary">
+        <h2>Jellycloud</h2>
+        <p role="status" data-info></p>
+        <p>Push ist optional. Nach der Zustimmung am Gerät versendet Jellycloud neutrale Mitteilungen über Cloudflare, Firebase und Apple. Titel und Zugangsdaten bleiben lokal.</p>
+        <form>
+            <div class="checkboxContainer">
+                <label><input is="emby-checkbox" type="checkbox" disabled />
+                    <span>Angemeldeten Benutzern erlauben, das Plugin in Jellycloud zu erkennen</span>
+                </label>
+            </div>
+            <div class="checkboxContainer">
+                <label><input is="emby-checkbox" type="checkbox" data-pairing disabled />
+                    <span>Neue Gerätekopplungen über HTTPS zulassen (erfordert aktive Erkennung)</span>
+                </label>
+            </div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnablePush" disabled /><span>Push für gekoppelte Geräte zulassen</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableLibrary" disabled /><span>Neue Filme, Serien und Folgen melden (erst nach dem ersten Bibliotheksscan aktivieren)</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableSeerr" disabled /><span>Seerr-Anfragen für das anfragende Jellyfin-Konto melden</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableSettings" disabled /><span>Angemeldeten Benutzern erlauben, ihre Jellycloud-Einstellungen auf diesem Server zu speichern (nur über HTTPS)</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableArr" disabled /><span>Meldungen von Radarr und Sonarr annehmen (Connect-Webhook, nur über HTTPS)</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableArrApi" disabled /><span>Warteschlange von Radarr und Sonarr lesen (nur lesend, braucht unten eine Verbindung mit API-Schlüssel und die Meldungen darüber)</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableActivities" disabled /><span>Fortschritt angefragter Titel als Live-Aktivität an gekoppelte Geräte senden (braucht Push und die Warteschlange; es gehen nur Zustand und Prozent über den Push-Dienst, kein Titel)</span></label></div>
+            <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-option="EnableStatistics" disabled /><span>Persönliche Statistik anbieten: gezählt wird nur für Benutzer, die in der App ausdrücklich zustimmen (Summen je Tag, keine Titel; nur über HTTPS)</span></label></div>
+            <div class="inputContainer"><label class="inputLabel" for="jellycloudRetention">Statistik höchstens aufbewahren (Tage, 7 bis 730)</label><input is="emby-input" id="jellycloudRetention" type="number" min="7" max="730" step="1" data-retention /></div>
+            <button is="emby-button" type="submit" class="raised button-submit block" disabled>Speichern</button>
+            <button is="emby-button" type="button" class="raised block">Status aktualisieren</button>
+        </form>
+        <h3>Zustellung</h3>
+        <p data-health></p>
+        <h3>Seerr</h3>
+        <p>Nur für die zu diesem Server gehörende Seerr-Instanz. URL und JSON-Vorlage in Seerr unter Benachrichtigungen → Webhook eintragen. Schlüssel als Authorization-Header verwenden. Die Zeile <code>{{extra}}</code> liefert die angefragten Staffeln; nur mit ihr meldet das Plugin „Erste Folgen verfügbar“ (einmal je Anfrage, etwa zehn Minuten nach der ersten Folge). In Seerr auch den Typ „Anfrage automatisch genehmigt“ ankreuzen, sonst kennt das Plugin automatisch genehmigte Anfragen nicht.</p>
+        <code data-url></code>
+        <pre data-template></pre>
+        <button is="emby-button" type="button" class="raised" data-key>Webhook-Schlüssel erstellen oder ersetzen</button>
+        <p data-secret></p>
+        <h3>Radarr und Sonarr</h3>
+        <p>In Radarr und Sonarr unter Einstellungen → Verbindung einen Webhook anlegen (Methode POST), Ereignisse „Bei Übernahme“, „Beim Import“ und „Manuelle Aktion erforderlich“. Adresse für Radarr: <code data-arr="radarr"></code>, für Sonarr: <code data-arr="sonarr"></code>. Als Kopfzeile <code>Authorization</code> den Schlüssel eintragen. Das Plugin ruft Radarr und Sonarr nie selbst auf.</p>
+        <button is="emby-button" type="button" class="raised" data-arr-key>Schlüssel für Radarr und Sonarr erstellen oder ersetzen</button>
+        <p data-arr-secret></p>
+        <p data-arr-events></p>
+        <h4>Verbindung für den Fortschritt (optional)</h4>
+        <p>Nur nötig für „Warteschlange lesen“. Das Plugin liest ausschließlich die Warteschlange und die Version; es ändert in Radarr und Sonarr nichts. Der API-Schlüssel wird verschlüsselt im Datenordner des Plugins gespeichert und nie wieder angezeigt. Ohne HTTPS nur für Adressen auf diesem Rechner oder im lokalen Netz.</p>
+        <div data-arr-connection="radarr"><input is="emby-input" type="url" placeholder="Adresse von Radarr" autocomplete="off" /> <input is="emby-input" type="password" placeholder="API-Schlüssel" autocomplete="new-password" /> <button is="emby-button" type="button" class="raised" data-connect>Speichern</button> <button is="emby-button" type="button" class="raised" data-disconnect>Entfernen</button> <span></span></div>
+        <div data-arr-connection="sonarr"><input is="emby-input" type="url" placeholder="Adresse von Sonarr" autocomplete="off" /> <input is="emby-input" type="password" placeholder="API-Schlüssel" autocomplete="new-password" /> <button is="emby-button" type="button" class="raised" data-connect>Speichern</button> <button is="emby-button" type="button" class="raised" data-disconnect>Entfernen</button> <span></span></div>
+        <p data-arr-queue></p>
+        <h3>Gekoppelte Geräte</h3>
+        <div data-devices></div>
+    </div></div>
+</div>
+</body>
+</html>

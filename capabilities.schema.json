@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jellycloud v1 GET /Jellycloud/v1/capabilities (Jellyfin default casing)",
+  "type": "object",
+  "required": ["PluginVersion", "ServerId", "ServerVersion", "InstallationId", "KeyFingerprint", "ProtocolMin", "ProtocolMax", "Features", "SettingsSchemas", "RelayStatus"],
+  "properties": {
+    "PluginVersion": { "type": "string", "minLength": 1 },
+    "ServerId": { "type": "string", "minLength": 1 },
+    "ServerVersion": { "type": "string" },
+    "InstallationId": { "type": "string", "format": "uuid" },
+    "KeyFingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "PluginPublicKey": { "type": "string", "contentEncoding": "base64" },
+    "ProtocolMin": { "const": 1 },
+    "ProtocolMax": { "type": "integer", "minimum": 1 },
+    "Features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "SettingsSchemas": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+    "RelayStatus": { "type": "string" }
+  }
+}
