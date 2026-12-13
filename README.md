@@ -9,7 +9,7 @@ Das Plugin steht unter der **GNU General Public License, Version 3 (nur diese Ve
 - **Bauen aus dem Quelltextarchiv:** .NET SDK 10 und Python ab 3.9, dann im entpackten Ordner `python3 package.py` (lädt die Pakete nach `packages.lock.json` von nuget.org, baut die DLL und legt Paket und Quelltextarchiv unter `dist/12.4.0.0/local` ab), danach `python3 verify.py dist/12.4.0.0/local`. Die eigenen Prüfungen: `dotnet run --project checks`. `checks/host.cjs` braucht ein eigenes Jellyfin-Labor mit einer Datei `lab.cjs`, die nicht Teil dieses Ordners ist.
 - **Nicht zugesichert:** dass ein Nachbau auf einem anderen Rechner dieselben Bytes der DLL ergibt (nie verglichen).
 
-Vorbereitet am 13.12.2026 unter einem Teststopp: **nichts davon ist gelaufen**, auch die geänderten Skripte nicht. Vor einem öffentlichen Feed fehlt noch der Name des Rechteinhabers in `NOTICE.md` (die Markierungszeile dort sperrt `package.py --origin`); Rest in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
+Vorbereitet am 13.12.2026 unter einem Teststopp: **nichts davon ist gelaufen**, auch die geänderten Skripte nicht. Als Rechteinhaber ist Jellycloud in [NOTICE.md](NOTICE.md) eingetragen. Weitere Schritte stehen in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
 
 ## Installation und Updates über GitHub (eingerichtet, noch kein Release)
 
@@ -87,7 +87,7 @@ Das Dashboard zeigt dieselbe Vorlage und die Adresse des eigenen Servers; hier s
 
 Seit der Festlegung der Lizenz (13.12., siehe „Lizenz und Quelltext“ oben) enthält jedes ZIP `LICENSE` und `NOTICE.md` neben der DLL; `package.py --license DATEI` bleibt für ältere Aufrufe erlaubt, die Datei muss dann derselbe Text sein. `verify.py` lässt nur die DLL mit diesen beiden Dateien zu (ältere lokale ZIPs nur mit DLL weiterhin), prüft den Lizenztext an seiner Prüfsumme und das Quelltextarchiv; in einem Ordner `release` sind Lizenz, Hinweise und Quelltextarchiv Pflicht, sonst mit `--require-license` und `--require-source`. `install.py` schreibt weiter nur die DLL in den Plugin-Ordner; wer einen Feed-Ordner von Hand lädt, lädt alle Dateien aus `SHA256SUMS`, auch das Quelltextarchiv. Nie gelaufen.
 
-Seit dem 13.12.2026 stehen die Adresse des Feeds (GitHub Releases, Abschnitt „Installation und Updates über GitHub“) und der Signaturschlüssel fest. Für ein erstes Release fehlen weiter: der Name des Rechteinhabers für `NOTICE.md`, die zweite Fundstelle des Fingerabdrucks, der veröffentlichte Datenschutztext und die Prüfungen. Das lokale Manifest trägt weiter die Platzhalteradresse `https://local.invalid`. Ablauf, Schlüsselverwaltung, Installations- und Updateweg und die Checkliste: [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
+Seit dem 13.12.2026 stehen die Adresse des Feeds (GitHub Releases, Abschnitt „Installation und Updates über GitHub“) und der Signaturschlüssel fest. Für ein erstes Release fehlen weiter: die zweite Fundstelle des Fingerabdrucks, der veröffentlichte Datenschutztext und die Prüfungen. Das lokale Manifest trägt weiter die Platzhalteradresse `https://local.invalid`. Ablauf, Schlüsselverwaltung, Installations- und Updateweg und die Checkliste: [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md).
 
 ## 0.5.0.0 · Persönliche Statistik (lokal, nicht veröffentlicht, im Jellyfin-Host noch nicht geprüft)
 
@@ -121,7 +121,7 @@ Prüfungen: `dotnet run --project checks` (Schema, Trennung der Konten, Widerruf
 3. Aktualisieren: Server stoppen, Datenbank und `keys` sichern, DLL ersetzen, starten, im Dashboard Version und „Zustellung“ ansehen.
 4. Zurückgehen: Server stoppen, vorherige DLL und die Sicherung von Datenbank und `keys` von vor dem Update zurücklegen, starten. Kopplungen, die danach entstanden sind, gehen dabei verloren.
 
-Der Probelauf mit Signatur lief mit einem Wegwerf-Schlüssel außerhalb des Projekts (gültig, falscher Schlüssel und verändertes ZIP abgewiesen). Der echte Schlüssel ist seit dem 13.12.2026 angelegt (mit ihm wurde noch nichts signiert); für eine Veröffentlichung fehlen weiter der Name des Rechteinhabers und der veröffentlichte Datenschutztext.
+Der Probelauf mit Signatur lief mit einem Wegwerf-Schlüssel außerhalb des Projekts (gültig, falscher Schlüssel und verändertes ZIP abgewiesen). Der echte Schlüssel ist seit dem 13.12.2026 angelegt (mit ihm wurde noch nichts signiert); für eine Veröffentlichung fehlt weiterhin der veröffentlichte Datenschutztext.
 
 ## Pilot mit Build 125
 
@@ -151,7 +151,7 @@ Den Server stoppen, die DLL in einen eigenen Ordner unter dem Plugin-Verzeichnis
 
 ## Spätere Veröffentlichung
 
-`python3 package.py --origin HTTPS_VERZEICHNIS --signing-key EXTERNE_PEM_DATEI` erzeugt unter `dist/12.4.0.0/release` zusätzlich eine getrennte OpenSSL-Signatur (für GitHub Releases mit `{version}` in der Adresse und eigenem Ausgabeordner je Version, genauer Aufruf in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md), Abschnitt 3.2). Nur nach erfolgreichem Abschluss weiterarbeiten. Im Ausgabeordner mit `openssl dgst -sha256 -verify PUBLIC.pem -signature SHA256SUMS.sig SHA256SUMS` und `shasum -a 256 -c SHA256SUMS` prüfen. Der MD5-Wert im Manifest dient Jellyfins Paketabgleich. Die zusätzliche Signatur muss separat geprüft werden. Keine automatische Veröffentlichung. Vor Freigabe Rechteinhaber in `NOTICE.md`, öffentlich verifizierbaren Schlüssel, ältere Feed-Versionen, signiertes Tag, Wiederherstellung und Updatepfad klären.
+`python3 package.py --origin HTTPS_VERZEICHNIS --signing-key EXTERNE_PEM_DATEI` erzeugt unter `dist/12.4.0.0/release` zusätzlich eine getrennte OpenSSL-Signatur (für GitHub Releases mit `{version}` in der Adresse und eigenem Ausgabeordner je Version, genauer Aufruf in [VEROEFFENTLICHUNG.md](VEROEFFENTLICHUNG.md), Abschnitt 3.2). Nur nach erfolgreichem Abschluss weiterarbeiten. Im Ausgabeordner mit `openssl dgst -sha256 -verify PUBLIC.pem -signature SHA256SUMS.sig SHA256SUMS` und `shasum -a 256 -c SHA256SUMS` prüfen. Der MD5-Wert im Manifest dient Jellyfins Paketabgleich. Die zusätzliche Signatur muss separat geprüft werden. Keine automatische Veröffentlichung. Vor Freigabe öffentlich verifizierbaren Schlüssel, ältere Feed-Versionen, signiertes Tag, Wiederherstellung und Updatepfad klären.
 
 ## 0.2.1.0 · Öffentlicher Installationsschlüssel
 

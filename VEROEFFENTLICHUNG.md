@@ -3,7 +3,7 @@
 **Es gibt noch kein Release.** Kein Paket gebaut, kein Skript gelaufen, nichts veröffentlicht; die Adresse des Manifests antwortet
 bis zum ersten Release mit 404. Eingerichtet sind seit dem 13.12.2026: die Lizenz (GPL-3.0-only, Abschnitt 1a), GitHub als
 Installations- und Updatequelle (Abschnitt 1b) und der Signaturschlüssel (Abschnitt 2). Diese Anleitung beschreibt den Ablauf,
-sobald der Rechteinhaber eingetragen ist und die Tests freigegeben wurden. Die Werkzeuge dazu liegen im Ordner: `package.py` (Feed bauen und signieren), `verify.py` (Feed prüfen), `install.py`
+sobald die Tests freigegeben wurden. Die Werkzeuge dazu liegen im Ordner: `package.py` (Feed bauen und signieren), `verify.py` (Feed prüfen), `install.py`
 (installieren, aktualisieren, zurückgehen).
 
 ## 1. Was vor der ersten Veröffentlichung entschieden sein muss
@@ -11,7 +11,7 @@ sobald der Rechteinhaber eingetragen ist und die Tests freigegeben wurden. Die W
 | Entscheidung | Wofür | Stand |
 | --- | --- | --- |
 | **Lizenz** des Plugins | GPL-3.0-only wie das Paket `Jellyfin.Controller` 12.4.0, gegen das gebaut wird | vorbereitet am 13.12.2026 (Auftrag über den steuernden Thread): `LICENSE`, `NOTICE.md`, Kennzeichnung der Dateien, Text im ZIP, Quelltextarchiv je Version. **Nichts veröffentlicht** |
-| **Rechteinhaber** für die Copyright-Zeile | `NOTICE.md` nennt noch keinen Namen; im Projekt steht keiner, erfunden wird keiner. Eintragen, Markierungszeile entfernen | offen; `package.py --origin` und `verify.py` an einem Ordner `release` lehnen bis dahin ab |
+| **Rechteinhaber** | Jellycloud | in `NOTICE.md` eingetragen |
 | **Fundstelle des Quelltexts** | öffentliches Repository <https://github.com/KaterBeratung/Jellycloud-Plugin> (nur dieser Ordner, ohne die Geschichte des Player-Projekts); je Version zusätzlich das Quelltextarchiv beim Release | eingerichtet (13.12.2026) |
 | **Adresse des Feeds** | Manifest: `https://github.com/KaterBeratung/Jellycloud-Plugin/releases/latest/download/manifest.json` (bleibt für alle Versionen gleich und wird von Administratoren in Jellyfin eingetragen). Dateien je Version: `https://github.com/KaterBeratung/Jellycloud-Plugin/releases/download/v<Version>/`. Abschnitt 1b | festgelegt (13.12.2026); **noch kein Release, die Adresse antwortet bis dahin mit 404**. Das lokale Manifest trägt weiter `https://local.invalid` |
 | **Signaturschlüssel** und seine öffentliche Fundstelle | zusätzliche Signatur über `SHA256SUMS`, siehe Abschnitt 2 | Schlüssel erzeugt am 13.12.2026 (ECDSA P-256), privater Teil außerhalb aller Repositories; öffentlicher Teil in `jellycloud-plugin-signing.pub.pem`. **Offen:** zweite, unabhängige Fundstelle (Webseite) und eine zweite Kopie des privaten Schlüssels |
@@ -225,7 +225,7 @@ Seerr oder den Abgleich der App weiter.
 ## 7. Checkliste vor dem ersten öffentlichen Feed
 
 - [x] Lizenz GPL-3.0-only vorbereitet: `LICENSE`, `NOTICE.md`, Kennzeichnung der Dateien, Text und Hinweise im ZIP (13.12.2026, nie gelaufen)
-- [ ] Rechteinhaber in `NOTICE.md` eingetragen, Markierungszeile entfernt
+- [x] Rechteinhaber in `NOTICE.md` eingetragen, Markierungszeile entfernt
 - [ ] `README.md`, diese Datei und `NOTICE.md` vor der Veröffentlichung gelesen (gehen ins Quelltextarchiv)
 - [ ] Quelltextarchiv der Version liegt beim Release neben dem ZIP und steht in `SHA256SUMS`; ältere Releases bleiben unverändert
 - [x] Hinweis auf Lizenz und Quelltext im Dashboard (13.12.2026, Abschnitt „Lizenz und Quelltext“ am Ende der Seite; nie im Server gesehen)

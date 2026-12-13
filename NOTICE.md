@@ -1,9 +1,6 @@
 # Jellycloud plugin for Jellyfin: license and notices
 
-RECHTEINHABER-OFFEN (remove this line once the copyright line below names the rights holder; `package.py --origin` refuses
-to build a public feed while it is here)
-
-Copyright (C) 2026 the authors of the Jellycloud plugin. The name of the rights holder is not entered yet.
+Copyright (C) 2026 Jellycloud
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as
 published by the Free Software Foundation, version 3 of the License only (SPDX: `GPL-3.0-only`).
